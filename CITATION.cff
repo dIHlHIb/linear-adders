@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "Please cite the paper and its accompanying verification programs."
+type: software
+title: "All carries in linear size at optimal depth up to a constant"
+authors:
+  - name: "dIHlHIb"
+version: "1.0.0"
+abstract: "For every n >= 2, all n carries on independent propagate and generate inputs have linear-size monotone circuits of depth log n + log log n + O(1), with binary gates and unrestricted fan-out."
+license: MIT
+preferred-citation:
+  type: report
+  title: "All carries in linear size at optimal depth up to a constant"
+  authors:
+    - name: "dIHlHIb"
+  year: 2026
+  license: CC-BY-4.0

@@ -1,0 +1,178 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage{amsmath,amssymb}
+\setlength{\textwidth}{436pt}
+\setlength{\oddsidemargin}{16pt}
+\setlength{\evensidemargin}{16pt}
+\setlength{\topmargin}{-27pt}
+\setlength{\headheight}{14pt}
+\setlength{\headsep}{17pt}
+\setlength{\textheight}{644pt}
+\setlength{\footskip}{28pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+\setlength{\emergencystretch}{22pt}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\linespread{1.10}
+\raggedbottom
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\newcommand{\heading}[1]{\par\vspace{5pt}{\large\bfseries #1\par}\nopagebreak}
+\newcommand{\term}[1]{\textbf{#1.}\enspace}
+\newcommand{\done}{\unskip\nobreak\hfill\(\square\)}
+\newcommand{\titleblock}[1]{{\LARGE\bfseries #1\par}\vspace{2pt}
+{\normalsize GitHub user dIHlHIb\hfill 24 December 2026\par}\vspace{2pt}\hrule\vspace{5pt}}
+\newcommand{\disclosure}{\par\vspace{5pt}\hrule\vspace{3pt}{\small
+The proofs, programs and text were produced with heavy use of AI systems.
+Independent AI reviews re-derived the proofs. No human expert or journal has reviewed this work. Text licensed
+under CC BY 4.0. Code licensed under MIT.\par}}
+\newcommand{\running}[1]{\pagestyle{myheadings}\markright{\small\textsf{#1}}}
+\pdfinfo{/Author (dIHlHIb) /Title (All carries in linear size at optimal depth up to a constant)}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\begin{document}
+\running{All carries in linear size}
+\titleblock{All carries in linear size at optimal depth\\up to a constant}
+
+\term{Abstract} For every $n\ge2$ we construct one monotone circuit that computes all $n$ carries from $n$ independent propagate and generate pairs with $O(n)$ two-input gates and depth at most $\log n+\log\log n+O(1)$, for unrestricted fan-out. This answers an asymptotic question of Brenner and Silvanus [1]. The constants are large, and no practical speed or area claim is made.
+
+\heading{1\quad Prior work and the question}
+All logarithms are binary. A final carry is an alternating And-Or path on $2n-1$ variables. The lower bound of Commentz-Walter [2], as stated in [1, p.~5], therefore requires depth $\log n+\log\log n-O(1)$ for all sufficiently large $n$. Grinchuk's path construction [3] attains this order up to an additive constant without a simultaneous linear size guarantee. Held and Spirkl [4] impose fan-out two and allow a larger depth overhead.
+Linear size with depth $\log n+O(\sqrt{\log n})$ goes back to Khrapchenko, and the survey [6, p.~3] notes that combining earlier methods gives linear size with depth $\log n+O(\log\log n)$, with no coefficient stated for the second term.
+
+Brenner and Silvanus [1] construct all carries within constant additive depth of the lower bound using $O(n\log n)$ gates. Their linear-size constructions (Theorems 4.14 and 4.18) have an additional $\log\log\log n$ term. Brenner and G\"org [5] also address unequal arrival times. Their linear-size guarantee specializes to a larger additive term for equal arrivals.
+
+\term{Question} In their conclusions [1, p.~42], the authors ask \lq\lq if there are adder circuits with linear size reaching the lower bounds on depth'' within an additive constant. In the Adder Optimization Problem [1, pp.~2--3], the inputs are $n$ independent Boolean pairs $(p_i,g_i)$, $0\le i<n$, with $p_i=g_i=1$ allowed. The outputs are \emph{all} $c_1,\ldots,c_n$, where
+\[
+ c_0=0,\qquad c_{i+1}=g_i\vee(p_i\wedge c_i).
+\]
+Size counts gates in a directed acyclic circuit. Depth counts gates on a longest path. Each gate is a two-input AND or OR with unit delay. Inputs start at depth zero and fan-out is unrestricted.
+
+\term{Theorem} There exist absolute constants $A,C$ such that for every integer $n\ge2$ a single such circuit of size at most $An$ computes all these outputs on every input, with depth at most
+\[
+ \log n+\log\log n+C.
+\]
+The case $n=1$ is separate: the only output is $c_1=g_0$, with no gates.
+
+\term{Idea} We use the alternating split [1, Prop.~2.5] and the two-half recursion [1, Alg.~4.1]. The change is to cut the raw path into odd chunks. Each has two early aggregates, one for each polarity. At a split the suffix needs only one early signal per preceding chunk. We can defer using the slower chunk values until small subproblems and share their cost over many intervals.
+\heading{2\quad Two kinds of signal from a chunk}
+Write $\oplus$ for either OR or AND and $\otimes$ for the other operation. Here $\oplus$ never denotes exclusive-or. Its identity is $e$ and the identity of $\otimes$ is $1-e$. Interpret a literal $x$ and its following operation as a map $z\mapsto x\,\mathrm{op}\,z$. Compose from left to right with the leftmost map outermost. In an ordinary path the last literal has no following operation and acts as the constant map $z\mapsto x$.
+
+A consecutive chunk acts by
+\[
+ T(z)=G\oplus(P\otimes z),\qquad G=T(e).
+\]
+For a nonterminal chunk $P$ is the $\otimes$-aggregate over precisely those literals whose following operation is $\otimes$. In fact the pairs for an $\oplus$ literal, an $\otimes$ literal, a terminal literal and an identity map are respectively
+\[
+ (x,1-e),\qquad (e,x),\qquad (x,e),\qquad (e,1-e).
+\]
+Distributivity gives the pair for composing $(G,P)$ after $(H,Q)$ as
+\[
+ (G\oplus(P\otimes H),\,P\otimes Q).
+\]
+Thus the representation works even when the first operation \emph{inside} the chunk differs from $\oplus$. For example $a\vee(b\wedge(c\vee z))$ has $P=b$ for outer OR, while for outer AND its factor is $a\vee c$. Both are computed directly from raw positions.
+
+\term{Summary cost} Fix $q=2^t$, $t\ge2$, and let
+\[
+ L=q^2-1,\qquad D=2t.
+\]
+For any chunk of at most $L$ literals, all required versions together use $O(L)$ gates, with $P$ ready by depth $D$ and $G$ by $3t+2$.
+
+Indeed, pad to $4^t$ pairs with identities and combine four children at a time. Combine their four factors in two levels. For the value, combine the four child values by $\oplus$ after multiplying each by the $\otimes$-product of all its preceding child factors. These products take at most two levels. At level $j$ the factor depth is at most $2j$ and the value depth is at most
+\[
+ a_j\le\max(a_{j-1},2j)+3\le3j+2,\qquad a_0=0.
+\]
+There is constant work per node. Both choices of outer operation, both first operations, terminal variants and a version omitting the final literal give only constantly many trees. Each summary is stored once under its chunk, first operation, outer operation and a mark \emph{terminal} or \emph{nonterminal}. The two marks are never interchanged: a terminal summary treats its last literal as a constant map, a nonterminal one as a map with a following operation. Constants used here and below can be folded away.\done
+
+Measure subsequent deadlines relative to $D$. We may budget every early factor at time zero and every value at time $\log W$ with $W=4q$. These are upper bounds, so no delay gates are needed.
+\heading{3\quad A weighted bound for one path}
+Put $R=128q=32W$, $d_0=2\log R+2$ and $B_d=R+d-d_0$ for integer $d\ge d_0$. A cheap signal is available by relative time zero.
+
+\term{Lemma} Consider an alternating path starting with $\oplus$ on $m\ge1$ consecutive chunks, all of odd length except possibly the last. Combine the path by $\oplus$ with $s\ge0$ further cheap signals. The result is available by relative time $d$ whenever
+\[
+ d\ge d_0,\qquad s+B_dm\le2^d.
+\]
+
+\term{Aggregation rule} Signals ready by nonnegative integer times $h_i$ can be combined by a single associative commutative operation by time $d$ if $\sum_i2^{h_i}\le2^d$. Call $2^{h_i}$ the weight. Merge the two smallest weights $u\le v$ to weight $2v$. This still fits since all other weights and the deadline capacity are multiples of $v$, and the space left for $u+v$ must therefore be at least $2v$. Induct on the number of signals. A singleton needs no gate.
+
+\term{Proof of the lemma} At $d=d_0$ we have $m\le4R$. In the orientation of this subproblem the path value is
+\[
+ \bigoplus_{i=1}^{m}\left(G_i\otimes\bigotimes_{a<i} P_a\right).
+\]
+Divide the list into consecutive groups of at most 16 chunks. Within each group form this expression using only preceding factors in that group. Multiply the result by the product of the factors in all strictly earlier groups. Distributivity proves the identity.
+
+The within-group products have depth at most four above the cheap signals. Allow one multiplication level and four addition levels for the group. Its weight is at most $32\max(16,W)=R$. For $m\le16$ this signal suffices and costs at most $mR$ in weight. Otherwise each outside product of at most $4R$ cheap factors has weight at most $4R$. Each completed term has weight at most $8R$. There are $\ceil{m/16}\le m/8$ groups, so the total weight is at most $mR$. The $s$ extra signals fit by the aggregation rule.
+
+\term{Inductive step} For $d>d_0$ write $h=2^{d-1}$ and $B=B_{d-1}$. Then $h\ge2B(B+1)$, since initially $h=4R^2$, $B=R$, and thereafter $h$ doubles while $B$ increases by one. The hypothesis gives $s+(B+1)m\le2h$.
+
+If $s\ge h$, combine $h$ cheap signals separately and use induction on the rest. If $s<h$ and $Bm\le h$, separate the path from the cheap signals. In both cases each nonempty child fits at time $d-1$. Combine by $\oplus$, omitting an empty child.
+\heading{4\quad The odd cut and the cost of an interval}
+In the remaining case $s<h$ and $m>h/B$. Hence
+\[
+ h-s\ge(B+1)m-h>h/B\ge B.
+\]
+Take the largest odd integer $k\le(h-s)/B$. Then $1\le k<m$. The first $k$ chunks have odd total length because none is the possibly even final chunk. The last operation before the suffix is $\oplus$. Substituting its identity $e$ for the suffix gives precisely the ordinary path on this prefix.
+
+Make the prefix path with the original $s$ signals the first child. Its charge is $s+Bk\le h$. The remaining path begins in the opposite orientation. Combine it by $\otimes$ with the $k$ separate cheap factors $P_i$ from the prefix in the original orientation. This is the second child. The factors here use the nonterminal versions even at the cut. The two children combined by $\oplus$ give the requested value by the composition identity of Section 2. They can run concurrently. Using $k>(h-s)/B-2$, we have
+\begin{align*}
+ k+B(m-k)
+ &<\frac{(2h-s)B}{B+1}-\frac{(h-s)(B-1)}{B}+2(B-1)\\
+ &=h-\frac{h(B-1)+s}{B(B+1)}+2(B-1)\le h .
+\end{align*}
+Both children meet the lemma's hypotheses at $d-1$, including the terminal convention. This completes the proof.\done
+
+\term{One output} With $s=0$ and $m\le4R$ the base calculation gives relative depth $\ceil{\log(mR)}$ directly, even below $d_0$. For $m>4R$ assume $\ceil{\log m}\le R$. Take $d=\ceil{\log(2mR)}$. Then $d\ge d_0$ and $d-d_0=\ceil{\log m}-\log R-1\le R$. Thus $B_d\le2R$ and the lemma applies.
+
+In both cases the cost above the summaries is less than $4mR$ gates. Indeed, in the budgeted construction all summaries start at relative times at least zero. Cut there, discard unused gates and unfold the remaining single-output circuit to a binary tree of depth at most $\ceil{\log(2mR)}$. Its internal nodes bound the number of remaining gates. This argument uses the nominal arrival times and charges all internal products, including those recomputed in different groups.
+
+\term{Blocking} Choose $q$ the least power of two at least $\max(4,\log n)$. Round $\ceil{n/L}$ up to the next power of two $M=2^r$ (allow equality). Pad at the high end with zero pairs. Now $ML=O(n)$ since $L=O(\log^2 n)$ asymptotically and $ML<2(n+L)$. Also $r\le\ceil{\log n}$, so every $m\le2M$ meets the condition on $\ceil{\log m}$.
+\heading{5\quad Computing all outputs}
+\term{Intervals} For an interval of $b=2^j$ consecutive blocks of $L$ pairs, the carry at its high end with zero incoming carry is the alternating word
+\[
+ g_{\rm high}\vee(p_{\rm high}\wedge(g_{\rm high-1}\vee(\cdots\vee g_{\rm low}))).
+\]
+In descending order cut each block's $2L$ literals into two length-$L$ chunks. Drop $p_{\rm low}$ at the very end of the interval. There are $m=2b$ chunks and only the last has even length $L-1$. All intervals use the same physical cuts. Precompute the Section 2 summaries and each block's AND of propagates once in $O(ML)$ gates. Block propagates are ready by depth $D$. Section 4 gives the interval carry by absolute depth at most
+\[
+ D+j+\log R+4
+\]
+using $O(bR)$ more gates, with slack in the displayed constant.
+
+\term{Boundary recursion} Compute all block-end carries inside an interval with zero carry into it. A single block uses the preceding construction. Otherwise recurse on both halves separately, with zero at each start. Also compute a \emph{separate} single carry $u$ for the lower half by the interval construction. On the upper half compute every prefix AND $v$ of the block propagates by doubling the span at each stage, in $j-1$ stages and $O(bj)$ gates.
+
+Lower outputs remain unchanged. Each upper output is $w\vee(v\wedge u)$ where $w$ is its recursive upper carry. This follows by composing the carry maps. For the absolute depth $H(j)$ of the boundary outputs, $H(0)\le D+\log R+4$ and
+\begin{align*}
+ H(j)&\le\max\{H(j-1)+1,\ D+j-1+\log R+4+2,\ D+j-1+2\}\\
+ &\le D+j+\log R+5 .
+\end{align*}
+Only the local upper carry pays one gate at each recursion level. Summing the costs over $M/2^j$ intervals at each level gives
+$O(MR(r+1)+M(r+1)^2)=O(ML)$ since $r=O(q)$ and $R=128q$.
+
+\term{Inside blocks} Compute all local prefix pairs. Compose adjacent pairs, recursively prefix the results, then fill missing odd prefixes with one more composition each. The first prefix is given. The work per block is $O(L)$ by geometric summation and the depth is at most $4\ceil{\log L}\le4D$, since each composition takes at most two gates in series. Apply each prefix to the incoming boundary carry in two gates.
+
+The resulting depth is at most $\max\{4D+2,D+r+\log R+7\}$. For large $n$, $r\le\log(n/L)+O(1)$, $D=\log L+O(1)$ and $\log R=\log\log n+O(1)$. The first term is $O(\log\log n)$. Absorbing finitely many small cases proves the theorem.\done
+\heading{6\quad Model details and checks}
+\term{Connectedness} Delete padded outputs and then every gate with no path to a remaining output. All sinks are now outputs. Every $g_i$ and every $p_i$ for $i>0$ is essential to the last unpadded carry, hence connected to it. Every carry depends on $g_0$, so each retained gate is connected to $g_0$ through an output. As [1, p.~3] observes, $p_0$ is semantically unused. To include it in a connected graph, replace $g_0$ throughout by $g_0\vee(p_0\wedge g_0)$ at a cost of two gates and at most two levels.
+
+\term{Exact checks} Run \texttt{python3 -B check.py}. The reference generator emits individual gates and simplifies constants. Its list is an intermediate graph: it keeps unused gates, so the cleanup above must be applied to obtain a circuit of the model.
+
+\term{Size of the generator's list} The proof schedules by nominal times. The generator's queue uses actual depths, which are no larger, so each deadline is still met by the aggregation rule. Its size is counted directly. A base call on $m\le4R$ chunks and $s$ extra signals uses $O(m)$ gates inside groups, at most $m$ for each of $\ceil{m/16}$ outside products and $O(m+s)$ to combine, in total $O(Rm+s)$. In the recursion of Section 3 the chunks at one level are disjoint parts of the original $m$ chunks. A level therefore creates at most $m$ new cheap signals and at most $m$ joining gates, and each signal is consumed once. There are at most $R$ levels, so one path costs $O(mR)$ beyond the summaries, as in Section 4.
+
+For each of three settings, \texttt{truth.py} checks all 87,380 inputs over $1\le n\le8$. For larger generated examples, \texttt{boundaries.py} tests minimal ones and maximal zeros of each output. For $c_{i+1}$ a minimal one has just $g_j$ and $p_{j+1},\dots,p_i$ set, for $0\le j\le i$. A maximal zero sets just $g_0,\dots,g_i$ to zero, or just $p_j,g_j,\dots,g_i$ to zero for $1\le j\le i$. Expanding the recurrence proves these lists exhaustive by choosing the last propagation stop. Monotonicity then gives equality everywhere. At default $n=128$ the list has 1,574 gates, of which 1,299 feed outputs, and maximum depth 21.
+
+The independent map and weight checks in \texttt{independent.py} cover 87,384 odd cuts, 2,916 transfer compositions and 1,279 distinct budget states. \texttt{capacity.py} checks 257,224 near-boundary split calculations. Some branch tests deliberately shorten cutoffs. These are finite checks. Sections 2--5 prove the bounds.
+
+\heading{7\quad Limits}
+Only the asymptotic question is settled. The constants are deliberately loose. Fan-out is unbounded and grows with $n$ in the construction. There is no guarantee on routing, arrival skew, mapped delay or area, and no improvement at practical widths is claimed.
+
+\term{XOR wrapper, outside the theorem} The theorem concerns carries only. To add two $n$-bit numbers $a,b$ one also forms $g_i=a_i\wedge b_i$ and $p_i=a_i\,\mathrm{XOR}\,b_i$, then $s_0=p_0$, $s_i=p_i\,\mathrm{XOR}\,c_i$ for $0<i<n$ and $s_n=c_n$. If XOR counts as one gate of unit delay, this adds $3n-1$ gates and at most two levels. The XOR gates are not in the monotone basis.
+
+\heading{References}
+{\small
+[1] U. Brenner and A. Silvanus. Faster linear-size And-Or Path and adder circuits. \emph{Theoretical Computer Science} 1084 (2026), article 116167. DOI 10.1016/j.tcs.2026.116167. Page, theorem and algorithm numbers here follow the preprint, arXiv:2405.12765v2 (2024).\par
+[2] B. Commentz-Walter. Size-depth tradeoff in monotone Boolean formulae. \emph{Acta Informatica} 12 (1979), 227--243.\par
+[3] M. I. Grinchuk. Sharpening an upper bound on the adder and comparator depths. \emph{J. Appl. Ind. Math.} 3 (2009), 61--67.\par
+[4] S. Held and S. Spirkl. Binary adder circuits of asymptotically minimum depth, linear size, and fan-out two. DOI 10.1145/3147215.\par
+[5] U. Brenner and B. D. G\"org. Delay-Optimum Adder Circuits with Linear Size. arXiv:2409.06634 (2024).\par
+[6] S. B. Gashkov and I. S. Sergeev. On the meaning of works by V. M. Khrapchenko. \emph{Prikl. Diskr. Mat.} 48 (2020). Page number follows the English author version.\par}
+\disclosure
+\end{document}
