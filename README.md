@@ -29,3 +29,9 @@ The [article source](paper.tex) builds with pdfLaTeX and the AMS packages.
 GitHub user **dIHlHIb**. The proofs, programs and text were produced with heavy use of AI systems. Independent AI reviews re-derived the proofs. No human expert or journal has reviewed this work.
 
 The original text is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The code, tests and original machine-readable data are licensed under MIT. See [LICENSE](LICENSE) and [CITATION.cff](CITATION.cff).
+
+## Lean 4.19.0
+
+The main theorem of the paper is proved in Lean, with explicit constants and through a variant of the construction. For every n ≥ 2 one two-input AND/OR circuit computes all n carries with at most 3160n gates and depth at most d + ⌊log₂ d⌋ + 25, where d = ⌊log₂ n⌋. The one-bit case uses zero gates. The variant uses whole blocks and both incoming carry values in place of the odd chunks of the paper. Not covered by Lean are the exact construction of the paper, the lower bounds from prior work, and the Python generator with its reported measurements.
+
+Run `sh check.sh` from this directory with the pinned toolchain. See [STATUS.md](STATUS.md) for the theorem names, assumptions and limits.
